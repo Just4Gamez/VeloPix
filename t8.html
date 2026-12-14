@@ -533,9 +533,9 @@ var P=[
 [/^(.+), (photostrip|polaroid|grid|wallpaper|frame sendiri)$/,function(_,x,c){return T(x)+', '+T(c)}],
 [/^\d{1,2} (Jan|Feb|Mac|Apr|Mei|Jun|Jul|Ogo|Sep|Okt|Nov|Dis)\b.*$/,function(s){return dt(s)}]
 ];
-var C=new Map();var EV=window.__I18N_MISS!==undefined&&/[?&]i18nlog/.test(location.search)?new Set(Array.from(D.values())):new Set();
+var C=new Map();var EV=/[?&]i18nlog/.test(location.search)?new Set(Array.from(D.values())):new Set();
 window.__I18N_MISS=/[?&]i18nlog/.test(location.search)?new Set():null;
-function tr(s){if(C.has(s))return C.get(s);var r=tr0(s);if(C.size<6000)C.set(s,r);
+function tr(s){if(C.has(s))return C.get(s);var r=tr0(s);if(C.size<6000)C.set(s,r);if(r!=null&&window.__I18N_MISS)EV.add(r);
  if(r==null&&window.__I18N_MISS&&/[a-zA-Z]{3}/.test(s)&&!EV.has(s))window.__I18N_MISS.add(s);return r}
 function tr0(s){if(D.has(s))return D.get(s);
  for(var i=0;i<P.length;i++){var m=s.match(P[i][0]);if(m)return typeof P[i][1]==='function'?P[i][1].apply(null,m):s.replace(P[i][0],P[i][1])}
