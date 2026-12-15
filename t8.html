@@ -2619,7 +2619,7 @@ async function capGo(){if(capRun||!V.clips.length)return;const lang=$i('vCapLang
      const prev=segs[segs.length-1];if(prev&&prev.t===t&&s-prev.b<1.5){prev.b=e;continue}segs.push({a:s,b:e,t})}}
    const done=(w+1)/(cuts.length-1),el=(performance.now()-T0)/1000,left=done>0?el*(1-done)/done:0;
    capSet(.3+done*(to==='none'?.7:.6),'Mendengar suara... '+Math.round(done*100)+'%'+(w>0&&left>20?' · lebih kurang '+Math.ceil(left/60)+' minit lagi':''))}
-  let caps=[];for(const s of segs)caps.push(...capSplit(s.t,s.a,s.b));for(let i=0;i+1<caps.length;i++)if(caps[i].b>caps[i+1].a)caps[i].b=caps[i+1].a;caps=caps.filter(c=>c.b-c.a>.15);
+  let caps=[];for(const s of segs)caps.push(...capSplit(s.t,s.a,s.b));for(let i=0;i+1<caps.length;i++)if(caps[i].b>caps[i+1].a)caps[i].b=caps[i+1].a;caps=caps.filter(c=>c.b-c.a>.15);for(let i=0;i+1<caps.length;i++){const x=caps[i].b;if(caps[i+1].a-x>.3)continue;const lo=Math.max(caps[i].a+.4,x-.8),hi=Math.min(caps[i+1].b-.4,x+.8);let bi=-1,bv=1e9;for(let t=lo;t<=hi;t+=.05){const k=Math.floor(t*SR/W);if(k<0||k+1>=en.length)continue;const v=en[k]+en[k+1];if(v<bv-1e-6||(Math.abs(v-bv)<1e-6&&Math.abs(t-x)<Math.abs(bi-x))){bv=v;bi=t}}if(bi>=0){caps[i].b=bi;caps[i+1].a=bi}}
   if(!caps.length)throw new Error('Tiada percakapan yang dapat dikenal pasti. Cuba pilih bahasa lain.');
   let trs=null;if(to!=='none'){capSet(.9,'Menterjemah kapsyen...');try{trs=await capTr(caps.map(c=>c.t),to,p=>capSet(.9+p*.1,'Menterjemah kapsyen... '+Math.round(p*100)+'%'))}catch(e){if(e&&e.message==='cancel')throw e;console.warn(e);trs=null;toast('Terjemahan tak dapat dibuat. Kapsyen asal tetap dimasukkan.',3600)}}
   const pre=snap(),old=V.ovs.filter(o=>o.cap).length;V.ovs=V.ovs.filter(o=>!o.cap);const F=frameSize(720),tc=document.createElement('canvas').getContext('2d'),sty={type:'text',font:'Fredoka',color:'#ffffff',bg:'#000000',sty:'line',x:.5,s:.55,cap:1};
@@ -2824,7 +2824,7 @@ function init(){cv=$i('vCv');cx=cv.getContext('2d');tl=$i('vTl');tlIn=$i('vTlIn'
  document.fonts&&document.fonts.ready.then(()=>{if(V.open)draw()});
  $$('.stuSet [data-vid]').forEach(b=>b.onclick=()=>open(b.dataset.vid))}
 init();
-return{V,open,pNew,pOpen,pAll,pGet,pDup,pRen,pDelete,pSave,toList,showList,fKeys,openCrop,endCrop,setRat,openTf,ovFill,rot90,flipC,cropCorner,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg}})();
+return{V,open,pNew,pOpen,pAll,pGet,pDup,pRen,pDelete,pSave,toList,showList,fKeys,openCrop,endCrop,setRat,openTf,ovFill,rot90,flipC,cropCorner,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg,srtMake}})();
 function vidOnPop(){return VID.onPop()}window.VID=VID;try{window.VPAI={AI,aiFill,aiBgMask,aiOrt,aiFetch}}catch(_){}
 
 // ---------- own frames (Frame sendiri)
