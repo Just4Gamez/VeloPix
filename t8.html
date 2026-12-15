@@ -1945,6 +1945,9 @@ SX.findCircle=(d,w,h)=>{const n=w*h,L=SX.luma(d,n),mag=new Float32Array(n),nx=ne
  // a thick ring gives two circles with the same middle: take the outer one
  let oi=bi;for(let ri=bi+1;ri<nr;ri++){const k=at[ri];if(k<0)continue;const x=k%w,y=(k/w)|0;if(Math.abs(x-cx)<=2+(ri-bi)*.04&&Math.abs(y-cy)<=2+(ri-bi)*.04&&sc[ri]>=best*.55)oi=ri}
  const k=at[oi];return{x:k%w+.5,y:((k/w)|0)+.5,r:oi+r0-1,score:best}};
+// after a flood from the edges: when the background is one even colour, also clear closed holes of that colour (inside letters such as O, A)
+SX.holesBg=(d,w,h,keep,tol)=>{const n=w*h;let c=0,r=0,g=0,b=0;for(let i=0;i<n;i++)if(!keep[i]){r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2];c++}if(c<n*.05)return keep;r/=c;g/=c;b/=c;let v=0;for(let i=0;i<n;i++)if(!keep[i]){const a=d[i*4]-r,e=d[i*4+1]-g,f=d[i*4+2]-b;v+=a*a+e*e+f*f}const sd=Math.sqrt(v/c);if(sd>14)return keep;
+ const t2=Math.pow(Math.max(10,tol*.8),2);for(let i=0;i<n;i++)if(keep[i]){const a=d[i*4]-r,e=d[i*4+1]-g,f=d[i*4+2]-b;if(a*a+e*e+f*f<t2)keep[i]=0}return keep};
 
 // ===== Studio: one-photo editor (HD/4K, Cut, Erase, Clone)
 const STU={open:false,W:null,orig:null,hist:[],fut:[],tool:null,from:-1,changed:false,saved:false,closing:false,after:null,cw:1,ch:1,dpr:1,v:{s:1,x:0,y:0},cmp:false,cur:null,bs:44,hard:.6};
@@ -2095,7 +2098,7 @@ TOOLS.bg={label:'Buang latar',title:'Cut',make(){const W=STU.W;const[MW,MH]=capS
  function setKeep(keep){mx.clearRect(0,0,MW,MH);const m=maskFrom(keep,MW,MH);mx.drawImage(m,0,0);freeC(m);refeather()}
  async function autoAI(fromStart){if(fromStart!==true)touched=true;return stBusy('Mencari orang dalam gambar...',async()=>{st.push();try{await segLoad();const[iw,ih]=capSize(W.width,W.height,1024,1.1e6);const ic=mkc(iw,ih);ic.getContext('2d').drawImage(W,0,0,iw,ih);const r=SEG.segment(ic);const m=r.confidenceMasks[0],bgA=m.getAsFloat32Array(),w=m.width,h=m.height;const keep=new Uint8ClampedArray(w*h);let on=0;for(let i=0;i<w*h;i++){const v=clamp((1-bgA[i]-.3)/.4,0,1);keep[i]=v*255;if(v>.5)on++}try{r.confidenceMasks.forEach(x=>x.close())}catch(e){}
    const fr=on/(w*h);if(fr<.01||fr>.98){toast('Tak jumpa orang. Saya cuba buang latar ikut warna.',3500);flood(true);return}const mc=maskFrom(keep,w,h);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather()}catch(e){console.warn(e);toast('Auto orang tak dapat dijalankan sekarang. Saya guna buang latar ikut warna.',4500);flood(true)}})}
- function flood(noPush){if(!noPush){st.push();touched=true}const[fw,fh]=capSize(MW,MH,900,7e5),c=mkc(fw,fh),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(W,0,0,fw,fh);const d=x.getImageData(0,0,fw,fh).data;const k=SX.clean(SX.floodBg(d,fw,fh,tol),fw,fh,.0004);const keep=new Uint8ClampedArray(fw*fh);let on=0;for(let i=0;i<k.length;i++){keep[i]=k[i]*255;on+=k[i]}
+ function flood(noPush){if(!noPush){st.push();touched=true}const[fw,fh]=capSize(MW,MH,900,7e5),c=mkc(fw,fh),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(W,0,0,fw,fh);const d=x.getImageData(0,0,fw,fh).data;const k=SX.clean(SX.holesBg(d,fw,fh,SX.floodBg(d,fw,fh,tol),tol),fw,fh,.0004);const keep=new Uint8ClampedArray(fw*fh);let on=0;for(let i=0;i<k.length;i++){keep[i]=k[i]*255;on+=k[i]}
   if(on===k.length||on<k.length*.002){if(on<k.length*.002){keep.fill(255)}toast('Latar tak rata. Guna berus Padam, atau Tongkat ajaib pada latar.',4500)}const mc=maskFrom(keep,fw,fh);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather();syncTop()}
  function wand(p){st.push();touched=true;const d=proxyPix(),sel=SX.wand(d,MW,MH,p.x*sc,p.y*sc,tol);const a=alphaOf(MK);for(let i=0;i<a.length;i++)if(sel[i])a[i]=0;
   // tidy: drop specks and thin lines left between the colours
