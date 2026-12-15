@@ -2125,7 +2125,13 @@ async function aiFill(id,w,h,mk,tell,tight){const ort=await aiOrt();if(!AI.mig){
  tell('AI sedang padam objek...');let v=await run(AI.flip===true);if(AI.flip===null){if(diff(v)<2.5){const v2=await run(true);if(diff(v2)>diff(v)){v=v2;AI.flip=true}else AI.flip=false}else AI.flip=false}
  // second pass: keep the real background the brush covered (between letters, round a thin object) and fill only what differs from the first fill
  if(tight!==false){const tm=aiTight(img,v,mk,w,h);if(tm){tell('AI sedang kemaskan...');v=await run(AI.flip===true,tm);mk=tm}}
+ if(tight!==false)aiBlend(img,v,mk,w,h);
  for(let i=0;i<n;i++){d[i*4]=v[i];d[i*4+1]=v[n+i];d[i*4+2]=v[2*n+i]}return mk}
+// keep the fill's own detail but shift its colour so it meets the real picture at every edge of the mask (a slightly-off fill colour showed as seams and light lines); skipped for very large areas, where it would be slow
+function aiBlend(img,v,mk,w,h){const n=w*h,idx=[];for(let i=0;i<n;i++)if(mk[i])idx.push(i);const N=idx.length;if(!N||N>8e5)return;const f=new Float32Array(n),b=new Float32Array(N),cnt=new Uint8Array(N);
+ for(let c=0;c<3;c++){const o=c*n;for(let i=0;i<n;i++)f[i]=mk[i]?v[o+i]:img[o+i];for(let k=0;k<N;k++){const p=idx[k],x=p%w;let s=0,m=0;if(x>0){s+=v[o+p]-v[o+p-1];m++}if(x<w-1){s+=v[o+p]-v[o+p+1];m++}if(p>=w){s+=v[o+p]-v[o+p-w];m++}if(p<n-w){s+=v[o+p]-v[o+p+w];m++}b[k]=s;cnt[k]=m}
+  for(let it=0;it<300;it++){let mx=0;for(let k=0;k<N;k++){const p=idx[k],x=p%w;let s=b[k];if(x>0)s+=f[p-1];if(x<w-1)s+=f[p+1];if(p>=w)s+=f[p-w];if(p<n-w)s+=f[p+w];const d=1.85*(s/cnt[k]-f[p]);f[p]+=d;if(d>mx)mx=d;else if(-d>mx)mx=-d}if(mx<.08)break}
+  for(let k=0;k<N;k++){const p=idx[k],u=f[p];v[o+p]=u<0?0:u>255?255:Math.round(u)}}}
 // pixels inside mk that really differ from a first fill (3x3 averaged, so photo grain does not count): strong ones seed, and the region grows into the weaker ones touching them (the soft shadow and glow round text, which left ghost outlines), then a small margin; null when it would not help
 function aiTight(img,v,mk,w,h){const n=w*h;let tot=0;const D=new Float32Array(n);for(let i=0;i<n;i++)if(mk[i]){tot++;D[i]=Math.max(Math.abs(img[i]-v[i]),Math.abs(img[n+i]-v[n+i]),Math.abs(img[2*n+i]-v[2*n+i]))}
  if(tot<60)return null;const A=new Float32Array(n);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!mk[i])continue;let a=0,c=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const j=yy*w+xx;if(mk[j]){a+=D[j];c++}}}A[i]=a/c}
