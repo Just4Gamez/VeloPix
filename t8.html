@@ -2124,8 +2124,7 @@ async function aiFill(id,w,h,mk,tell,tight){const ort=await aiOrt();if(!AI.mig){
  const diff=v=>{let s2=0,c=0;for(let i=0;i<n;i++)if(mk[i]){s2+=Math.abs(v[i]-img[i])+Math.abs(v[n+i]-img[n+i])+Math.abs(v[2*n+i]-img[2*n+i]);c++}return c?s2/c/3:0};
  tell('AI sedang padam objek...');let v=await run(AI.flip===true);if(AI.flip===null){if(diff(v)<2.5){const v2=await run(true);if(diff(v2)>diff(v)){v=v2;AI.flip=true}else AI.flip=false}else AI.flip=false}
  // second pass: keep the real background the brush covered (between letters, round a thin object) and fill only what differs from the first fill
- if(tight!==false){const tm=aiTight(img,v,mk,w,h);if(tm){tell('AI sedang kemaskan...');v=await run(AI.flip===true,tm);mk=tm}}
- if(tight!==false)aiBlend(img,v,mk,w,h);
+ if(tight!==false){const tm=aiTight(img,v,mk,w,h);if(tm){tell('AI sedang kemaskan...');v=await run(AI.flip===true,tm);mk=tm;aiBlend(img,v,mk,w,h)}}
  for(let i=0;i<n;i++){d[i*4]=v[i];d[i*4+1]=v[n+i];d[i*4+2]=v[2*n+i]}return mk}
 // keep the fill's own detail but shift its colour so it meets the real picture at every edge of the mask (a slightly-off fill colour showed as seams and light lines); skipped for very large areas, where it would be slow
 function aiBlend(img,v,mk,w,h){const n=w*h,idx=[];for(let i=0;i<n;i++)if(mk[i])idx.push(i);const N=idx.length;if(!N||N>8e5)return;const f=new Float32Array(n),b=new Float32Array(N),cnt=new Uint8Array(N);
