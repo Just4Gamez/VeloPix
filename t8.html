@@ -2092,7 +2092,7 @@ function maskFrom(keep,w,h){const c=mkc(w,h),x=c.getContext('2d'),id=x.createIma
 function alphaOf(c){const id=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data,n=c.width*c.height,a=new Uint8ClampedArray(n);for(let i=0;i<n;i++)a[i]=id[i*4+3];return a}
 
 // ---- AI tools (downloaded to the phone on first use, then kept; photos never leave the phone)
-const AI={IMGLY:'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm',ORT:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',
+const AI={IMGLY:'https://esm.sh/@imgly/background-removal@1.4.5',ORT:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',
  MIGAN:['https://huggingface.co/andraniksargsyan/migan/resolve/main/migan_pipeline_v2.onnx','https://cdn.jsdelivr.net/npm/migan-onnx@1.0.0/models/migan_pipeline_v2.onnx'],lib:null,ort:null,mig:null,flip:null};
 const aiPct=(t,a,b)=>t+(b?' '+Math.min(99,Math.round(a/b*100))+'%':'');
 async function aiFetch(urls,tell,label){let err;for(const u of urls){try{const c=await caches.open('vpai-1');let r=await c.match(u);if(!r){const n=await fetch(u,{mode:'cors'});if(!n.ok)throw new Error('http '+n.status);const tot=+n.headers.get('content-length')||0;const rd=n.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;tell(aiPct(label,got,tot))}const b=new Blob(parts);try{await c.put(u,new Response(b))}catch(_){}return new Uint8Array(await b.arrayBuffer())}return new Uint8Array(await r.arrayBuffer())}catch(e){err=e;console.warn('AI fetch',u,e)}}throw err}
