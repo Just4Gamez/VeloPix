@@ -1968,8 +1968,12 @@ SX.holesBg=(d,w,h,keep,tol)=>{const n=w*h;let c=0,r=0,g=0,b=0;for(let i=0;i<n;i+
 
 // ===== Studio: one-photo editor (HD/4K, Cut, Erase, Clone)
 const STU={open:false,W:null,orig:null,hist:[],fut:[],tool:null,from:-1,changed:false,saved:false,closing:false,after:null,cw:1,ch:1,dpr:1,v:{s:1,x:0,y:0},cmp:false,cur:null,bs:44,hard:.6};
-const scv=$('#sCv'),sctx=scv.getContext('2d');
-const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+let scv=$('#sCv'),sctx=scv.getContext('2d');
+// if the phone drops the screen canvas (low memory), make a fresh one so the picture shows again
+function sFreshCv(){const o=scv,n=document.createElement('canvas');n.id=o.id;n.className=o.className;n.setAttribute('style',o.getAttribute('style')||'');o.replaceWith(n);scv=n;sctx=n.getContext('2d');chk=null;bindS();sLayout()}
+function sCvOk(){try{if(sctx.isContextLost&&sctx.isContextLost()){sFreshCv();return!(sctx.isContextLost&&sctx.isContextLost())}}catch(_){}return true}
+// work canvases live in normal memory (not the graphics chip), so a heavy edit or the AI can't wipe them to black
+const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));try{c.getContext('2d',{willReadFrequently:true})}catch(_){}return c};
 const dup=c=>{const d=mkc(c.width,c.height);d.getContext('2d').drawImage(c,0,0);return d};
 const freeC=c=>{try{if(c&&c!==STU.W&&c!==STU.orig){c.width=1;c.height=1}}catch(e){}};
 const MAXSIDE=4096,MAXPX=16e6,HISTPX=44e6;
@@ -2000,7 +2004,7 @@ const I2S=(x,y)=>({x:STU.v.x+x*STU.v.s,y:STU.v.y+y*STU.v.s});
 const S2I=p=>({x:(p.x-STU.v.x)/STU.v.s,y:(p.y-STU.v.y)/STU.v.s});
 let chk=null;function chkPat(){if(chk)return chk;const c=mkc(16,16),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,16,16);x.fillStyle='#d4d4da';x.fillRect(0,0,8,8);x.fillRect(8,8,8,8);chk=sctx.createPattern(c,'repeat');return chk}
 let sraf=0;function sRender(){if(sraf)return;sraf=requestAnimationFrame(()=>{sraf=0;sDraw()})}
-function sDraw(){if(!STU.open||!STU.W)return;const c=sctx,v=STU.v,W=STU.W,t=STU.tool;c.setTransform(1,0,0,1,0,0);c.fillStyle='#0d0c11';c.fillRect(0,0,scv.width,scv.height);c.setTransform(STU.dpr,0,0,STU.dpr,0,0);
+function sDraw(){if(!STU.open||!STU.W)return;sCvOk();const c=sctx,v=STU.v,W=STU.W,t=STU.tool;c.setTransform(1,0,0,1,0,0);c.fillStyle='#0d0c11';c.fillRect(0,0,scv.width,scv.height);c.setTransform(STU.dpr,0,0,STU.dpr,0,0);
  const src=STU.cmp?(t?W:(STU.orig||W)):(t&&t.disp&&t.disp())||W;const w=(STU.cmp&&!t?src.width:(t&&t.dispW?t.dispW():W.width)),h=(STU.cmp&&!t?src.height:(t&&t.dispH?t.dispH():W.height));
  let rw=w*v.s,rh=h*v.s,rx=v.x,ry=v.y;if(STU.cmp&&!t&&(w!==W.width||h!==W.height)){const s=Math.min(W.width*v.s/w,W.height*v.s/h);rw=w*s;rh=h*s;rx=v.x+(W.width*v.s-rw)/2;ry=v.y+(W.height*v.s-rh)/2}
  c.fillStyle=chkPat();c.fillRect(rx,ry,rw,rh);c.imageSmoothingEnabled=v.s*STU.dpr<2.5;c.imageSmoothingQuality='high';c.drawImage(src,rx,ry,rw,rh);c.imageSmoothingEnabled=true;
@@ -2013,6 +2017,7 @@ const brushR=()=>STU.bs/2/STU.v.s;
 const SP=new Map();let sStroke=false,sPan=null,sPinch=null;
 const cssPt=e=>{const r=scv.getBoundingClientRect();return{x:(e.clientX-r.left)*STU.cw/r.width,y:(e.clientY-r.top)*STU.ch/r.height}};
 function pinchInfo(){const a=[...SP.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,m:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}}
+function bindS(){
 scv.addEventListener('pointerdown',e=>{if(!STU.W||busyN)return;try{scv.setPointerCapture(e.pointerId)}catch(_){}const p=cssPt(e);SP.set(e.pointerId,p);STU.cur=e.pointerType==='mouse'?p:null;
  if(SP.size===2){if(sStroke&&STU.tool&&STU.tool.cancel)STU.tool.cancel();sStroke=false;sPan=null;const pi=pinchInfo();sPinch={d0:pi.d,m0:pi.m,s0:STU.v.s,x0:STU.v.x,y0:STU.v.y};sRender();return}
  if(SP.size>2)return;const t=STU.tool;const panBtn=e.button===1||e.button===2||e.altKey||spaceDown;
@@ -2026,6 +2031,8 @@ scv.addEventListener('pointerup',sUp);scv.addEventListener('pointercancel',e=>{i
 scv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!SP.size){STU.cur=null;sRender()}});
 scv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(cssPt(e),Math.exp(-e.deltaY*.0016))},{passive:false});
 scv.addEventListener('contextmenu',e=>e.preventDefault());
+scv.addEventListener('contextrestored',()=>{chk=null;sRender()});scv.addEventListener('contextlost',()=>{setTimeout(()=>{if(STU.open&&sctx.isContextLost&&sctx.isContextLost()){sFreshCv();sRender()}},1500)})}
+bindS();
 let spaceDown=false;
 addEventListener('keydown',e=>{if(!STU.open)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
  if(e.key===' '){spaceDown=true;e.preventDefault()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?sRedo():sUndo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();sRedo()}else if(e.key==='Escape'&&STU.tool){toolCancel()}});
@@ -2150,7 +2157,21 @@ TOOLS.bg={label:'Buang latar',title:'Cut',make(){const W=STU.W;const[MW,MH]=capS
  async function autoAI(fromStart){if(fromStart!==true)touched=true;return stBusy('Mencari orang dalam gambar...',async()=>{st.push();try{await segLoad();const[iw,ih]=capSize(W.width,W.height,1024,1.1e6);const ic=mkc(iw,ih);ic.getContext('2d').drawImage(W,0,0,iw,ih);const r=SEG.segment(ic);const m=r.confidenceMasks[0],bgA=m.getAsFloat32Array(),w=m.width,h=m.height;const keep=new Uint8ClampedArray(w*h);let on=0;for(let i=0;i<w*h;i++){const v=clamp((1-bgA[i]-.3)/.4,0,1);keep[i]=v*255;if(v>.5)on++}try{r.confidenceMasks.forEach(x=>x.close())}catch(e){}
    const fr=on/(w*h);if(fr<.01||fr>.98){toast('Tak jumpa orang. Saya cuba buang latar ikut warna.',3500);flood(true);return}const mc=maskFrom(keep,w,h);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather()}catch(e){console.warn(e);toast('Auto orang tak dapat dijalankan sekarang. Saya guna buang latar ikut warna.',4500);flood(true)}})}
  function aiIsle(k,w,h){const lab=new Int32Array(w*h),q=new Int32Array(w*h);let id=0;for(let s0=0;s0<k.length;s0++){if(k[s0]<=20||lab[s0])continue;id++;let qh=0,qt=0,mx=0;q[qt++]=s0;lab[s0]=id;while(qh<qt){const p=q[qh++];if(k[p]>mx)mx=k[p];const x=p%w,y=(p/w)|0;if(x>0&&!lab[p-1]&&k[p-1]>20){lab[p-1]=id;q[qt++]=p-1}if(x<w-1&&!lab[p+1]&&k[p+1]>20){lab[p+1]=id;q[qt++]=p+1}if(y>0&&!lab[p-w]&&k[p-w]>20){lab[p-w]=id;q[qt++]=p-w}if(y<h-1&&!lab[p+w]&&k[p+w]>20){lab[p+w]=id;q[qt++]=p+w}}if(mx<170)for(let j=0;j<qt;j++)k[q[j]]=0}}
- async function aiCut(fromStart){if(fromStart!==true)touched=true;return stBusy('Sedang sediakan AI buang latar...',async tell=>{st.push();try{const[iw,ih]=capSize(W.width,W.height,1024,1.1e6);const ic=mkc(iw,ih);ic.getContext('2d').drawImage(W,0,0,iw,ih);const keep=await aiBgMask(ic,tell);freeC(ic);let on=0;for(let i=0;i<keep.length;i++){keep[i]=(keep[i]-56)*2;if(keep[i]>127)on++}aiIsle(keep,iw,ih);if(on<keep.length*.005){toast('AI tak jumpa subjek. Saya cuba buang latar ikut warna.',3500);flood(true);return}const mc=maskFrom(keep,iw,ih);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather();syncTop()}catch(e){console.warn(e);toast('AI buang latar tak dapat dimuat turun sekarang. Saya guna cara ikut warna.',4500);flood(true)}})}
+ // groups of solid mask pixels: [{n,x0,y0,x1,y1,px}] biggest first
+ function aiComps(k,w,h){const lab=new Int32Array(w*h),q=new Int32Array(w*h),out=[];let id=0;for(let s0=0;s0<k.length;s0++){if(k[s0]<=128||lab[s0])continue;id++;let qh=0,qt=0,x0=w,y0=h,x1=0,y1=0;q[qt++]=s0;lab[s0]=id;while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x>0&&!lab[p-1]&&k[p-1]>128){lab[p-1]=id;q[qt++]=p-1}if(x<w-1&&!lab[p+1]&&k[p+1]>128){lab[p+1]=id;q[qt++]=p+1}if(y>0&&!lab[p-w]&&k[p-w]>128){lab[p-w]=id;q[qt++]=p-w}if(y<h-1&&!lab[p+w]&&k[p+w]>128){lab[p+w]=id;q[qt++]=p+w}}out.push({n:qt,x0,y0,x1,y1,px:q.slice(0,qt)})}out.sort((a,b)=>b.n-a.n);return out}
+ // photo inside a circle or box (a thumbnail, a frame): the AI keeps the whole photo, so look again inside it to find just the person; also drop far-away bits like leftover letters
+ async function aiFrame(keep,iw,ih,tell){const cs=aiComps(keep,iw,ih);if(!cs.length)return null;const b=cs[0],bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,fill=b.n/(bw*bh);
+  const near=c=>c.x1>=b.x0-bw*.05&&c.x0<=b.x1+bw*.05&&c.y1>=b.y0-bh*.05&&c.y0<=b.y1+bh*.05;
+  for(let j=1;j<cs.length;j++){const c=cs[j];if(c.n<b.n*.015&&!near(c)){for(const p of c.px)keep[p]=0;
+   const x0=Math.max(0,c.x0-2),x1=Math.min(iw-1,c.x1+2),y0=Math.max(0,c.y0-2),y1=Math.min(ih-1,c.y1+2);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*iw+x;if(keep[i]<=128)keep[i]=0}}}
+  if(!(fill>.7&&bw*bh<iw*ih*.85&&b.n>iw*ih*.03))return null;
+  const pad=Math.round(Math.max(bw,bh)*.04),cx0=Math.max(0,b.x0-pad),cy0=Math.max(0,b.y0-pad),cx1=Math.min(iw,b.x1+1+pad),cy1=Math.min(ih,b.y1+1+pad),cw=cx1-cx0,ch=cy1-cy0;
+  const sx=W.width/iw,sy=W.height/ih,[ow,oh]=capSize(cw*sx,ch*sy,1024,1.1e6),oc=mkc(ow,oh);oc.getContext('2d').drawImage(W,cx0*sx,cy0*sy,cw*sx,ch*sy,0,0,ow,oh);
+  tell('AI langkah 2/2: asingkan orang dalam bingkai...');const k2=await aiBgMask(oc,t=>tell(/sedang buang/i.test(t)?'AI langkah 2/2: asingkan orang dalam bingkai...':t));freeC(oc);
+  let on2=0;for(let i=0;i<k2.length;i++){k2[i]=(k2[i]-56)*2;if(k2[i]>127)on2++}aiIsle(k2,ow,oh);const a2=on2*(cw*ch)/(ow*oh);
+  if(a2<b.n*.15||a2>b.n*.97)return null;
+  const mc=maskFrom(k2,ow,oh),fc=mkc(iw,ih),fx=fc.getContext('2d');fx.imageSmoothingQuality='high';fx.drawImage(mc,cx0,cy0,cw,ch);freeC(mc);const d=fx.getImageData(0,0,iw,ih).data;freeC(fc);const out=new Uint8ClampedArray(iw*ih);for(let i=0;i<out.length;i++)out[i]=d[i*4+3];return out}
+ async function aiCut(fromStart){if(fromStart!==true)touched=true;return stBusy('Sedang sediakan AI buang latar...',async tell=>{st.push();try{const[iw,ih]=capSize(W.width,W.height,1024,1.1e6);const ic=mkc(iw,ih);ic.getContext('2d').drawImage(W,0,0,iw,ih);let keep=await aiBgMask(ic,tell);freeC(ic);let on=0;for(let i=0;i<keep.length;i++){keep[i]=(keep[i]-56)*2;if(keep[i]>127)on++}aiIsle(keep,iw,ih);if(on>=keep.length*.005){try{const k2=await aiFrame(keep,iw,ih,tell);if(k2)keep=k2}catch(e){console.warn(e)}}if(on<keep.length*.005){toast('AI tak jumpa subjek. Saya cuba buang latar ikut warna.',3500);flood(true);return}const mc=maskFrom(keep,iw,ih);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather();syncTop()}catch(e){console.warn(e);toast('AI buang latar tak dapat dimuat turun sekarang. Saya guna cara ikut warna.',4500);flood(true)}})}
  function flood(noPush){if(!noPush){st.push();touched=true}const[fw,fh]=capSize(MW,MH,900,7e5),c=mkc(fw,fh),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(W,0,0,fw,fh);const d=x.getImageData(0,0,fw,fh).data;const k=SX.clean(SX.holesBg(d,fw,fh,SX.floodBg(d,fw,fh,tol),tol),fw,fh,.0004);const keep=new Uint8ClampedArray(fw*fh);let on=0;for(let i=0;i<k.length;i++){keep[i]=k[i]*255;on+=k[i]}
   if(on===k.length||on<k.length*.002){if(on<k.length*.002){keep.fill(255)}toast('Latar tak rata. Guna berus Padam, atau Tongkat ajaib pada latar.',4500)}const mc=maskFrom(keep,fw,fh);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather();syncTop()}
  function wand(p){st.push();touched=true;const d=proxyPix(),sel=SX.wand(d,MW,MH,p.x*sc,p.y*sc,tol);const a=alphaOf(MK);for(let i=0;i<a.length;i++)if(sel[i])a[i]=0;
@@ -2841,7 +2862,7 @@ function init(){cv=$i('vCv');cx=cv.getContext('2d');tl=$i('vTl');tlIn=$i('vTlIn'
  $$('.stuSet [data-vid]').forEach(b=>b.onclick=()=>open(b.dataset.vid))}
 init();
 return{V,open,pNew,pOpen,pAll,pGet,pDup,pRen,pDelete,pSave,toList,showList,fKeys,openCrop,endCrop,setRat,openTf,ovFill,rot90,flipC,cropCorner,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg,srtMake}})();
-function vidOnPop(){return VID.onPop()}window.VID=VID;try{window.VPAI={AI,aiFill,aiBgMask,aiOrt,aiFetch}}catch(_){}
+function vidOnPop(){return VID.onPop()}window.VID=VID;try{window.VPAI={AI,aiFill,aiBgMask,aiOrt,aiFetch}}catch(_){}try{window.VSTU={stuOpen,STU,toolOpen}}catch(_){}
 
 // ---------- own frames (Frame sendiri)
 const OWN=(()=>{
