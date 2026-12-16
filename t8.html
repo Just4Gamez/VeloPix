@@ -1557,7 +1557,7 @@ function xsh2(c,s){if(!NSH[s.shape])return false;const p=shPts(s);c.beginPath();
 function reSamp(pts,n){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const T=L[L.length-1],o=[];let j=0;
  for(let i=0;i<n;i++){const d=T*i/n;while(j<pts.length-1&&L[j+1]<d)j++;const a=pts[j],b=pts[(j+1)%pts.length],sg=L[j+1]-L[j]||1,t=(d-L[j])/sg;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}return{o,T}}
 function bdLen(pts){let T=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];T+=Math.hypot(b[0]-a[0],b[1]-a[1])}return T}
-function offPts(p,f){const n=p.length;return p.map((q,i)=>{const a=p[(i-1+n)%n],b=p[(i+1)%n];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;const k=f(i);return[q[0]-dy/l*k,q[1]+dx/l*k]})}
+function offPts(p,f,m){const n=p.length;m=m||1;return p.map((q,i)=>{const a=p[(i-m+n)%n],b=p[(i+m)%n];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;const k=f(i);return[q[0]-dy/l*k,q[1]+dx/l*k]})}
 function strokePts(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.stroke()}
 const BDN={none:'Tiada',solid:'Lurus',dash:'Putus-putus',dot:'Titik',zig:'Zig zag',wave:'Beralun',double:'Dua garis'};
 // u = pixels per thickness step for this canvas
@@ -1567,9 +1567,9 @@ function drawBd(c,s,bd,u){if(!bd||!bd.st||bd.st==='none'||!BDN[bd.st])return;con
   if(bd.st==='dash'){const k=Math.max(2,Math.round(T/(lw*5)));c.lineCap='butt';c.setLineDash([T/k*.6,T/k*.4])}
   if(bd.st==='dot'){c.lineWidth=lw*1.35;const k=Math.max(3,Math.round(T/(lw*3)));c.setLineDash([.001,T/k-.001])}
   strokePts(c,bd.st==='solid'?base:o)}
- else if(bd.st==='double'){const{o}=reSamp(base,Math.max(80,Math.min(1600,Math.round(T/Math.max(1,lw*.5)))));c.lineWidth=Math.max(.5,lw*.5);strokePts(c,offPts(o,()=>lw*.8));strokePts(c,offPts(o,()=>-lw*.8))}
- else if(bd.st==='zig'){const a=lw*1.4,half=Math.max(8,Math.round(T/(a*1.6))),n=half%2?half+1:half,{o}=reSamp(base,n);c.lineWidth=lw*.7;c.lineJoin='miter';c.miterLimit=4;strokePts(c,offPts(o,i=>i%2?a:-a))}
- else if(bd.st==='wave'){const a=lw*1.2,waves=Math.max(4,Math.round(T/(a*5))),n=waves*16,{o}=reSamp(base,n);c.lineWidth=lw*.7;strokePts(c,offPts(o,i=>a*Math.sin(i/16*TAU)))}
+ else if(bd.st==='double'){const{o}=reSamp(base,Math.max(80,Math.min(1600,Math.round(T/Math.max(1,lw*.5)))));c.lineWidth=Math.max(.5,lw*.5);strokePts(c,offPts(o,()=>lw*.8,3));strokePts(c,offPts(o,()=>-lw*.8,3))}
+ else if(bd.st==='zig'){const a=lw*1.4,half=Math.max(8,Math.round(T/(a*1.6))),n=half%2?half+1:half,{o}=reSamp(base,n);c.lineWidth=lw*.7;c.lineJoin='miter';c.miterLimit=2;strokePts(c,offPts(o,i=>i%2?a:-a))}
+ else if(bd.st==='wave'){const a=lw*1.2,waves=Math.max(4,Math.round(T/(a*5))),n=waves*16,{o}=reSamp(base,n);c.lineWidth=lw*.7;strokePts(c,offPts(o,i=>a*Math.sin(i/16*TAU),4))}
  c.restore()}
 
 function xsh(c,s){const{x,y,w,h}=s,P=(u,v)=>[x+u*w,y+v*h],sh=s.shape;
