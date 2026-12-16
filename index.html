@@ -244,6 +244,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #hLang svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;margin-right:4px}
 #hLang b{padding:5px 8px;border-radius:999px;opacity:.55;font-weight:600}
 #hLang[data-on=ms] #hLangMs,#hLang[data-on=en] #hLangEn{background:var(--acc);color:#fff;opacity:1}
+#stuHome button[hidden],.row[hidden]{display:none!important}
 #bInst{flex:none;display:flex;align-items:center;gap:6px;background:var(--acc);color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
 #bInst[hidden]{display:none}
 #bInst svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -598,8 +599,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  </div>
  <div class="sec"><h3>Studio edit</h3></div>
  <div class="stuRow stuHome" id="stuHome">
-  <button data-fold="fImg"><span class="ic" style="--a:#8b5cf6;--b:#ec4899"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>Edit gambar</button>
-  <button data-fold="fVid"><span class="ic" style="--a:#ef4444;--b:#8b5cf6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>Edit video</button>
+  <button data-fold="fImg" hidden><span class="ic" style="--a:#8b5cf6;--b:#ec4899"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>Edit gambar</button>
+  <button data-fold="fVid" hidden><span class="ic" style="--a:#ef4444;--b:#8b5cf6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>Edit video</button>
   <button data-fold="fOwn"><span class="ic" style="--a:#f472b6;--b:#f59e0b"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="8.5" y="5" width="7" height="5" rx="1"/><rect x="8.5" y="12" width="7" height="5" rx="1"/></svg></span>Frame sendiri</button>
  </div>
  <div class="fold" id="fImg" hidden><div class="fbox" role="dialog" aria-modal="true" aria-labelledby="fImgT"><div class="fhd"><b id="fImgT">Edit gambar</b><button class="fx" aria-label="Tutup">✕</button></div>
@@ -742,7 +743,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <div class="row" style="margin:8px 0">
      <button class="btn" id="eRot">Putar</button><button class="btn" id="eFlip">Cermin</button><button class="btn" id="eCen">Tengahkan</button><button class="btn" id="eRes">Set semula</button>
     </div>
-    <div class="row" style="margin:4px 0 8px"><button class="btn main" id="eStu">Edit lanjut: HD/4K, Cut, Erase, Clone</button></div>
+    <div class="row" style="margin:4px 0 8px" hidden><button class="btn main" id="eStu">Edit lanjut: HD/4K, Cut, Erase, Clone</button></div>
     <p class="hint">Seret gambar di pratonton untuk alih. Cubit dengan dua jari untuk zum.</p>
     <h3>Penapis</h3>
     <div class="grid" id="filts"></div>
@@ -1664,7 +1665,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();let us=[];try
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 26 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 27 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='o'?!!(THEMES[k]&&THEMES[k].own):c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
