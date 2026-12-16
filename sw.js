@@ -1,4 +1,4 @@
-const CACHE='velopix-v27';
+const CACHE='velopix-v28';
 const MINE=k=>k.startsWith('velopix-')||k.startsWith('photobooth-');
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
