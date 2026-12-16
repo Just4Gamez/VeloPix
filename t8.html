@@ -541,6 +541,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #tEdAR[hidden]{display:none}
 #tEdNote:empty{display:none}
 #tapTx{margin:2px 0 0;text-align:center;font:500 12.5px Fredoka,sans-serif;color:#c4b0ff}
+#tapTx[hidden]{display:none}
 </style>
 <script>(function(){
 var LK='velopix-lang',L='ms';try{L=localStorage.getItem(LK)||'ms'}catch(e){}
@@ -1624,7 +1625,7 @@ function render(c,k,L,preview,demoAll){TXR=preview?[]:null;TXK=k;const o=opts(L)
  if(preview){c.save();c.setLineDash([14,10]);c.lineWidth=5/(k/BDPR);c.strokeStyle='#e8336f';
   if(S.si>=0&&S.items[S.si]){c.restore();c.save();const it=S.items[S.si],u=BDPR/k;hxDraw(c,mBox(it,u),u,HG,{x0:0,y0:0,x1:L.W,y1:L.H})}
   else L.slots.filter(s=>s.pi===S.sel).forEach(s=>{c.save();if(s.tf){c.translate(s.tf.cx,s.tf.cy);c.rotate(s.tf.a)}shapePath(c,s);c.stroke();c.restore()});c.restore()}
- c.restore();if(TXR){TXB=TXR;TXR=null}}
+ c.restore();if(TXR){TXB=TXR;TXR=null;const tt=document.getElementById('tapTx');if(tt)tt.hidden=!TXB.length}}
 function wallClock(c,W){const d=new Date(),HN=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],MN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=12;
  txt(c,HN[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()],W/2,250,'round',40,'#ffffff');txt(c,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),W/2,390,'round',200,'#ffffff');c.restore()}
 const DEMOPH={};function newDemo(pi){return DEMOPH[pi]||(DEMOPH[pi]=newPhoto(DEMO[pi%6],true))}
