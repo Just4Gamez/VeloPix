@@ -2908,7 +2908,7 @@ function reg(rec,img){const k='own_'+rec.id,s=1500/Math.max(rec.iw,rec.ih),W=Mat
  O.recs[rec.id]={rec,img};return k}
 const ownKeys=()=>Object.keys(THEMES).filter(k=>THEMES[k].own).sort((a,b)=>O.recs[THEMES[b].id].rec.t-O.recs[THEMES[a].id].rec.t);
 function ownCard(k){const key='o:'+k,d=cardEl(key),f=d.querySelector('.fv'),e=document.createElement('button');d.classList.add('ownc');e.className='fv oe';e.setAttribute('aria-label','Edit '+THEMES[k].name);e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>';e.onclick=()=>edit(THEMES[k].id);if(f)f.replaceWith(e);else d.append(e);const t=document.createElement('span');t.className='otag';t.textContent='Rekaan saya';d.append(t);return d}
-function prependTo(box,c){if(!box)return;box.querySelectorAll('.ownc').forEach(e=>e.remove());const ref=box.firstChild;ownKeys().filter(k=>THEMES[k].ocat===c).forEach(k=>box.insertBefore(ownCard(k),ref));requestAnimationFrame(()=>paint(box))}
+function prependTo(box,c){if(!box)return;const sl=box.scrollLeft;box.querySelectorAll('.ownc').forEach(e=>e.remove());const ref=box.firstChild;ownKeys().filter(k=>THEMES[k].ocat===c).forEach(k=>box.insertBefore(ownCard(k),ref));if(sl<8)box.scrollLeft=0;requestAnimationFrame(()=>paint(box))}
 function homeRows(){if(typeof homeBuilt!=='undefined'&&!homeBuilt)return;[['s','rowS'],['p','rowP'],['g','rowG'],['w','rowW']].forEach(([c,id])=>prependTo($i(id),c))}
 function fillInto(box){box.innerHTML='';
  const nb=document.createElement('button');nb.className='onew';nb.innerHTML='<span class="pl" aria-hidden="true">+</span><span>Frame baru</span>';nb.onclick=()=>open();box.append(nb);
