@@ -3578,7 +3578,8 @@ function gdFill(){const ids=GLIST.filter(id=>GSTK[id]);
  const o=$g('oGStk');if(o){o.innerHTML='';ids.forEach(id=>{const b=document.createElement('button');b.append(gdThumb(id,96));b.setAttribute('aria-label',GSTK[id].name||'Deco');b.onclick=()=>{$g('oStk').hidden=true;try{OWN.addUstk(id,1)}catch(e){}};o.append(b)});$g('oGStkW').hidden=!ids.length}}
 
 // ---------- v32: shared frames. A whole Frame sendiri, flattened to one picture with see-through photo spaces, shared the same way as deco.
-let GFL=[],GFR={},gfBusy=false,gfDb=null;
+// var, not let: the home rows ask for these frames before this part of the file has run
+var GFL=[],GFR={},gfBusy=false,gfDb=null;
 function gfdb(){if(gfDb)return Promise.resolve(gfDb);return new Promise((res,rej)=>{try{const r=indexedDB.open('velopix-gframe',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('f'))r.result.createObjectStore('f',{keyPath:'id'})};r.onsuccess=()=>{gfDb=r.result;res(gfDb)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 function gfq(mode,fn){return gfdb().then(d=>new Promise((res,rej)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
 const gfNum=v=>typeof v==='number'&&isFinite(v);
@@ -3595,7 +3596,7 @@ function gfReg(m,cv){const k='gf_'+m.id,s=1500/Math.max(m.iw,m.ih),W=Math.round(
  return k}
 // frames that were taken away stay usable until the person leaves the one they are using
 function gfDrop(id){const k='gf_'+id;delete GFR[id];if(!THEMES[k])return;if(S.theme===k&&MODES[S.mode].own){THEMES[k].gfOld=true;return}delete THEMES[k]}
-function gfKeys(){return GFL.map(id=>'gf_'+id).filter(k=>THEMES[k]&&!THEMES[k].gfOld)}
+function gfKeys(){return (GFL||[]).map(id=>'gf_'+id).filter(k=>THEMES[k]&&!THEMES[k].gfOld)}
 function gfShow(){thumbsDirty=true;cardGen++;try{OWN.homeRows()}catch(e){}
  try{if(curView==='gal')buildGal();else if(curView==='fav')buildFav();else if(curView==='ed'&&$('#p-frm').classList.contains('on'))buildThemes()}catch(e){}}
 function gfKeep(){try{localStorage.setItem('vpGfList',JSON.stringify(GFL))}catch(e){}}
