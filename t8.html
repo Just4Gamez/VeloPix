@@ -3639,7 +3639,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.tes
 }
 </script>
 <script>// ---------- TEST ONLY
-(()=>{const P=document.createElement('div');P.id='TP';P.style.cssText='position:fixed;left:0;width:62%;top:58px;z-index:99;background:rgba(255,255,238,.85);color:#000;font:10px monospace;max-height:34vh;overflow:auto;padding:4px';
+(()=>{const P=document.createElement('div');P.id='TP';P.style.cssText='position:fixed;left:0;width:62%;top:58px;z-index:2147483000;background:rgba(255,255,238,.85);color:#000;font:10px monospace;max-height:34vh;overflow:auto;padding:4px';
 P.innerHTML='<button id="tGen">GEN</button> <button id="tGenC">GENC</button> <button id="tGenR">GENR</button> <button id="tTf">TF</button> <input id="tJs" style="width:95%;font:10px monospace"><button id="tRun">RUN</button> <button id="tSeek1">seek1.5</button> <button id="tSeek3">seek3</button> <button id="tVer">VERIFY</button> <button id="tHide">hide</button> <button id="tImg">IMG</button> <button id="tMid">MID</button> <button id="tClr">clr</button><pre id="tLog" style="white-space:pre-wrap;margin:2px 0"></pre><div id="tTh"></div>';document.body.appendChild(P);
 const log=m=>{document.getElementById('tLog').textContent+=m+'\n'};window.tlog=log;
 window.__pops=0;addEventListener('popstate',e=>log('POP '+JSON.stringify(e.state)));window.onerror=(m,s,l)=>log('ERR '+m+' @'+l);addEventListener('unhandledrejection',e=>log('REJ '+(e.reason&&e.reason.stack||e.reason)));
